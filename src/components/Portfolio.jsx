@@ -12,68 +12,160 @@ const DOMAIN = {
   "Full Stack": { color: "#0F766E", bg: "rgba(15,118,110,0.08)", border: "#0D9488" },
 }
 
+// ─── How I work ─────────────────────────────────────────────────────
+// Every example here comes from a project's README, design doc or decision log.
+const APPROACH = [
+  {
+    title: "Look at the data before designing",
+    text: "The fuel price file had 8,151 rows, 597 station IDs listed more than once and no coordinates. It also covered only 4,275 cities. So I matched stations to cities offline and needed no geocoding API at all.",
+    from: "Fuel Route Optimizer",
+  },
+  {
+    title: "Let the model write, let code enforce",
+    text: "An LLM can misquote a client. So code checks that every extracted quote really appears in the call, marks the fact \"unverified\" if it doesn't, and copies the sections nobody asked to change.",
+    from: "Proposal Assistant",
+  },
+  {
+    title: "Distrust a good score",
+    text: "My first retrieval check said 90%. Then I worked out that picking at random would score 52% on the same test. I rewrote the check to report both: 7 of 8 correct, against about 31% at random.",
+    from: "Proposal Assistant",
+  },
+  {
+    title: "Plan for the step that fails",
+    text: "Leads are saved before the Slack alert goes out, so a failed alert can't lose one. If the model's answer is still invalid after one repair, the lead goes to a person.",
+    from: "AI Lead Triage",
+  },
+  {
+    title: "Write down what isn't finished",
+    text: "Each recent project lists its trade-offs and known gaps. You'll find the main one on each card below, so you don't have to discover it yourself.",
+    from: "All three recent projects",
+  },
+]
+
+// ─── Working with AI agents ─────────────────────────────────────────
+const AGENT_STEPS = [
+  { title: "Brainstorm first", text: "I talk through the problem, the options and the trade-offs before any code is written." },
+  { title: "Write the rules down", text: "A short spec and a rules file: the architecture, which libraries are allowed, and what \"done\" means. The agent can't change the design without asking me." },
+  { title: "Build one module at a time", text: "Each module has one job and gets finished and tested before the next. Proposal Assistant went Slack and database, retrieval, Intake, Research and Writer, revisions, then hardening." },
+  { title: "Ask for proof", text: "Tests pass, lint is clean, and the change is shown working, not just claimed. Then I run code and security reviews and fix what they find." },
+  { title: "Own every line", text: "The agent speeds up the typing. The decisions are mine, and I should be able to explain any part of the code." },
+]
+
 // ─── Projects ───────────────────────────────────────────────────────
 const PROJECTS = [
   {
-    id: 1, domain: "AI & LLMs", year: "2025",
-    title: "Multi-Agent AI Orchestration System",
-    tagline: "Unified Gemini orchestrator routing student requests across a 13-agent educational AI platform.",
+    id: 12, domain: "AI & LLMs", year: "Dec 2026",
+    title: "Proposal Assistant: Multi-Agent Slack Bot",
+    tagline: "Upload a client call transcript in Slack and get back a tailored DOCX proposal, based on past proposals. Built as a take-home assessment.",
     bullets: [
-      "One Gemini call handles intent detection, parameter extraction, and clarifying questions, cutting latency ~50% (to 0.8-1.2s) and LLM cost ~66%",
-      "Two-tier memory: short-term recall in the supervisor plus per-agent long-term stores (ChromaDB semantic search, SQLite exact match)",
-      "Registry-driven plug-in agents with standard health and process endpoints, health-checked before routing for graceful degradation",
+      "Four agents with one job each (Router, Intake, Research, Writer), coordinated with LangGraph; Research picks its own searches through tool calling, capped at 5",
+      "Handles duplicate Slack events, queues requests per channel, undoes partial data when a request fails, and falls back from Groq to Gemini",
+      "Transcript search is tied to one session, so one client's call can't reach another client's proposal",
     ],
-    metric: "13 agents orchestrated",
-    tags: ["Gemini API", "FastAPI", "ChromaDB", "SQLite", "Python"],
-    github: "https://github.com/Ibrahim8781/Multi-Agent-System-BSE-7A",
+    notes: [
+      { label: "Key decision", text: "The proposal is stored as data, not as a file. That is what lets a user change one section while code copies the rest untouched." },
+      { label: "Known gap", text: "No agent fact-checks the final draft yet, so a person has to review and approve every proposal." },
+    ],
+    metric: "229 automated tests",
+    tags: ["LangGraph", "PostgreSQL", "pgvector", "Groq", "Gemini", "Slack API", "Python"],
+    github: "#", privateCode: true,
+  },
+  {
+    id: 13, domain: "Backend", year: "Nov 2026",
+    title: "Fuel Route Optimizer",
+    tagline: "Django REST API that plans a US truck trip and finds the cheapest places to refuel on a 500-mile tank. Built as a take-home assessment.",
+    image: { src: "fuel-route-optimizer.jpg", alt: "Map of a New York to Los Angeles route with 7 numbered fuel stops and a total fuel cost of $862.15", w: 1280, h: 662 },
+    bullets: [
+      "Dynamic programming over fuel levels; the results match exact LP and MILP solvers on 60 random routes",
+      "One routing API call per new trip and none for repeats; about 25 ms of its own compute coast to coast",
+      "KD-tree search finds stations within 5 miles of the road, from 6,626 US stations held in memory",
+    ],
+    notes: [
+      { label: "Key decision", text: "The cheapest plan from New York to LA makes 16 stops, some to save under a cent a gallon. I gave each stop a $10 cost, and the plan drops to 7 stops for 1% more fuel cost." },
+      { label: "Known gap", text: "Stations are placed at their city's centre, not the exact highway exit. A 15-mile fuel reserve covers the difference." },
+    ],
+    metric: "131 automated tests",
+    tags: ["Django", "Django REST Framework", "NumPy", "SciPy", "Redis", "Leaflet", "Python"],
+    github: "https://github.com/Ibrahim8781/fuel-route-optimizer",
+  },
+  {
+    id: 14, domain: "AI & LLMs", year: "Dec 2026",
+    title: "AI Lead Triage (n8n)",
+    tagline: "Webhook workflow that scores a sales lead with an LLM and routes it as hot, nurture, spam or needs review. A demo project that runs on fake data.",
+    image: { src: "n8n-slack-alert.png", alt: "Slack alert for a hot lead showing a score of 10 out of 10, high urgency and a one-line summary", w: 1100, h: 146 },
+    bullets: [
+      "Checks the model's JSON against a schema and the business rules, and sends it back once for repair if it fails",
+      "Treats the lead's message as untrusted text; suspected prompt injection goes to a person",
+      "Secret-header authentication, plus a separate error workflow that logs failures and alerts Slack",
+    ],
+    notes: [
+      { label: "Key decision", text: "Replies are drafted, never auto-sent. A person decides what a customer receives." },
+      { label: "What testing changed", text: "The first scoring rubric rated an obviously hot lead 5 out of 10. A test caught it, and I replaced the rubric with explicit points per signal." },
+      { label: "Known gap", text: "If the LLM call itself fails, the error is logged but the lead isn't saved." },
+    ],
+    metric: "7/7 scripted checks",
+    tags: ["n8n", "Groq", "JSON Schema", "Slack", "Docker"],
+    github: "https://github.com/Ibrahim8781/n8n-ai-lead-triage",
   },
   {
     id: 2, domain: "Backend", year: "2025-26",
     title: "SEOmation: AI SEO Content Platform",
-    tagline: "3-service content-automation platform: Express.js/PostgreSQL backend, FastAPI AI service, React frontend.",
+    tagline: "Final-year project, team of 3. I built the backend and the AI service.",
     bullets: [
-      "Live web search, scraping, and Qdrant RAG feed Gemini (Groq fallback) for platform-specific content, with a repair pass for malformed output",
-      "Scheduler publishes to WordPress, LinkedIn, and Instagram with retry/backoff and missed-job recovery; OAuth tokens AES-256-GCM encrypted",
-      "Built-in SEO scoring (keyword density, meta length, headings, readability) plus multi-provider image generation with fallback",
+      "Express/Prisma REST API with JWT access and refresh tokens, rate limiting, and OAuth publishing to WordPress, LinkedIn and Instagram; platform tokens are encrypted with AES-256-GCM",
+      "Scheduler keeps jobs in PostgreSQL, retries with exponential backoff and replays recently missed jobs after a restart",
+      "FastAPI AI service: web search and scraping plus per-user RAG over Qdrant, Gemini with Groq fallback, and a repair pass for responses that fail validation",
     ],
     metric: "Publishes to 3 platforms",
-    tags: ["Express.js", "FastAPI", "PostgreSQL", "Gemini", "Groq", "Qdrant", "React"],
+    tags: ["Express.js", "FastAPI", "PostgreSQL", "Prisma", "Gemini", "Groq", "Qdrant", "React"],
     github: "https://github.com/Ibrahim8781/SEOmation",
+  },
+  {
+    id: 1, domain: "AI & LLMs", year: "2025",
+    title: "Multi-Agent AI Orchestration System",
+    tagline: "The supervisor in front of 13 agent services built by other teams. Built in a team of 3.",
+    bullets: [
+      "One Gemini call handles intent, parameters and clarifying questions, instead of several routing steps",
+      "Agents are listed in a JSON registry and health-checked before any request is routed to them",
+      "Short-term session memory in the supervisor",
+    ],
+    metric: "13 agents orchestrated",
+    tags: ["Gemini API", "FastAPI", "Python"],
+    github: "https://github.com/Ibrahim8781/Multi-Agent-System-BSE-7A",
   },
   {
     id: 3, domain: "ML Research", year: "2025",
     title: "Detecting AI-Generated vs. Human-Written Text",
     tagline: "Logistic regression baseline, BERT (110M) and RoBERTa (125M) classifiers on the HC3 + Kaggle AI vs. Human corpus.",
     bullets: [
-      "99.34% (BERT) and 99.91% (RoBERTa) held-out accuracy, BERT AUC-ROC 0.9999, yet near-chance results on out-of-distribution text",
-      "Traced the gap to dataset-artifact overfitting; aggressive regularisation (dropout=0.3, weight decay=0.05, gradient clipping) traded accuracy (97.26%) for more robust learning",
+      "99.34% (BERT) and 99.91% (RoBERTa) validation accuracy, yet close to random chance on text from outside the dataset",
+      "Traced the gap to overfitting on dataset artifacts, and made that failure the main finding of the paper",
     ],
-    metric: "99.91% RoBERTa accuracy",
+    metric: "Near-perfect score, failed in the wild",
     tags: ["BERT", "RoBERTa", "Hugging Face", "NLP", "Python"],
     github: "#",
   },
   {
     id: 4, domain: "AI & LLMs", year: "2025",
     title: "RAG-based FYP Handbook Assistant",
-    tagline: "Natural-language Q&A over the FAST-NUCES FYP Handbook with page citations, deployed live on Railway.",
+    tagline: "Natural-language Q&A over the FAST-NUCES FYP Handbook with page citations. Built in a team of 2.",
     bullets: [
-      "Sentence-BERT embeddings with FAISS top-5 retrieval (~10ms) ground Llama 3.1 8B answers via Groq, each cited by page number",
-      "Production hardening: embedding cache, three-tier rate limiting, retry with exponential backoff, and structured JSON logging",
+      "Sentence-BERT embeddings with FAISS top-K retrieval ground the answers, generated through Groq and cited by page number",
+      "Embedding cache, global and per-user rate limits, and retries with exponential backoff",
     ],
-    metric: "~10ms vector retrieval",
+    metric: "Answers cite the page",
     tags: ["Python", "Sentence-BERT", "FAISS", "Groq", "Streamlit"],
     github: "https://github.com/Ibrahim8781/RAG-FYP-Handbook-Assistant",
-    demo: "https://web-production-5db8b.up.railway.app",
   },
   {
     id: 5, domain: "Full Stack", year: "2025",
     title: "Collaborative Recipe & Meal Planner",
     tagline: "Express.js/MongoDB meal platform with JWT auth, real-time commenting, and ratings.",
     bullets: [
-      "Serves 400+ recipes supporting 80+ concurrent users; automated meal-plan generation via React SPA",
-      "Containerised with Docker and shipped through a CI/CD pipeline, improving load speed by 40%",
+      "Recipe browsing and automated meal-plan generation in a React single-page app",
+      "Containerised with Docker and shipped through a CI/CD pipeline",
     ],
-    metric: "80+ concurrent users",
+    metric: "Docker + CI/CD",
     tags: ["React", "Node.js", "Express.js", "MongoDB", "Docker"],
     github: "https://github.com/im-sami/SCD-Project-Recipe",
   },
@@ -106,10 +198,10 @@ const PROJECTS = [
     title: "University Timetable Scheduler",
     tagline: "CSP + Genetic Algorithm system scheduling 1,500+ students across 120+ courses.",
     bullets: [
-      "MRV heuristics + backtracking achieve 90% scheduling efficiency; full schedule in 25 seconds",
-      "GA crossover/mutation reduced computation time by 50% vs. pure CSP baseline",
+      "Constraint solver using MRV heuristics and backtracking",
+      "Genetic algorithm with crossover and mutation, compared against the constraint-only baseline",
     ],
-    metric: "90% scheduling efficiency",
+    metric: "1,500+ students, 120+ courses",
     tags: ["Python", "CSP", "Genetic Algorithms", "NumPy"],
     github: "https://github.com/Ibrahim8781/University-TimeTable-Scheduler",
   },
@@ -118,9 +210,9 @@ const PROJECTS = [
     title: "Movie Recommending System",
     tagline: "Collaborative filtering engine with Express.js/MongoDB backend and JWT auth.",
     bullets: [
-      "90% personalisation accuracy for 150+ users; full rating/review system with API documentation",
+      "REST API for movies, reviews, ratings and personal watchlists",
     ],
-    metric: "90% recommendation accuracy",
+    metric: "REST API",
     tags: ["Express.js", "MongoDB", "Node.js", "JWT"],
     github: "https://github.com/Ibrahim8781/Movie-Recommendation-Backend",
   },
@@ -141,10 +233,10 @@ const PROJECTS = [
     title: "Rate-My-Professor RAG",
     tagline: "Custom RAG pipeline without external LLM, local vector similarity engine only.",
     bullets: [
-      "85% semantic search accuracy across 100+ professor reviews; sub-400ms responses",
-      "Multi-factor ranking with Sentence Transformers via Flask API gateway",
+      "Semantic search over professor reviews with subject-aware filtering",
+      "Ranking combines semantic similarity, professor rating and review count, served through a Flask API",
     ],
-    metric: "85% semantic accuracy",
+    metric: "Runs without an LLM",
     tags: ["Python", "Next.js", "RAG", "Sentence Transformers", "Flask"],
     github: "https://github.com/Ibrahim8781/Rate-My-Professor-RAG",
   },
@@ -159,9 +251,9 @@ const EXPERIENCES = [
     period: "Jun - Aug 2026",
     location: "Remote",
     domain: "Backend",
-    summary: "Built EcoTrack: a desktop app that tracks per-process CPU, RAM, and GPU power draw and converts it into real-time CO₂ emissions using IEA regional grid factors.",
+    summary: "Built EcoTrack: a desktop app that samples per-process CPU, RAM and GPU usage every 5 seconds and estimates its CO₂ emissions using IEA grid factors for 11 regions.",
     bullets: [
-      "Designed the telemetry pipeline: psutil and NVML polling every 5s, energy estimation from CPU TDP and RAM coefficients, and SQLite (WAL) persistence with 30-day retention across 11 regional grids",
+      "Built the telemetry pipeline: psutil and NVIDIA NVML sampling, system-level network tracking, and SQLite time-series storage with 30-day retention",
       "Built a PyQt6 dashboard with live charts, hourly to monthly analytics, RAM alerts with one-click process kill, and PDF/CSV export; shipped a packaged Windows build via PyInstaller",
     ],
     tech: ["Python", "PyQt6", "SQLite", "psutil", "NVML", "PyInstaller"],
@@ -173,20 +265,20 @@ const EXPERIENCES = [
     period: "Jun - Aug 2025",
     location: "Islamabad, Pakistan",
     domain: "Backend",
-    summary: "Full-stack internship at Pakistan's largest IT company building production-grade validation systems and LLM-powered tooling for enterprise requirements engineering.",
+    summary: "Built SPECmate on my own, reviewed by the software engineering team: an LLM tool that turns requirements documents into test cases, use cases and functional modules.",
     bullets: [
-      "Built SPECmate (Llama3-70B/Groq): auto-generates IEEE-compliant SRS artifacts (test cases, use cases, functional modules) achieving over 90% format compliance across 5 client documents",
-      "Engineered FastAPI NLP preprocessing pipeline (cleaning, segmentation, normalisation) to reduce hallucination rate; built multi-layer validation engine across Express.js/SQLite/React stack",
+      "Generates the artifacts with Llama 3 70B through Groq",
+      "Added a multi-layer validation engine (AI semantic checks, schema integrity, data normalisation) on Express.js, SQLite and React",
     ],
-    tech: ["React", "Express.js", "FastAPI", "SQLite", "Llama3-70B", "Groq", "Node.js"],
+    tech: ["Express.js", "Node.js", "React", "SQLite", "Llama 3 70B", "Groq"],
   },
 ]
 
 // ─── Skills ─────────────────────────────────────────────────────────
 const SKILLS = [
-  { group: "AI & LLMs", domain: "AI & LLMs", items: ["LangGraph", "RAG Pipelines", "Gemini API", "Groq", "ChromaDB", "FAISS", "Qdrant", "Multi-Agent Systems", "Prompt Engineering", "Hugging Face"] },
+  { group: "AI & LLMs", domain: "AI & LLMs", items: ["LangGraph", "RAG Pipelines", "Tool Calling", "Structured Output", "Multi-Agent Systems", "Gemini API", "Groq", "pgvector", "Qdrant", "FAISS", "n8n", "Claude Code", "Hugging Face"] },
   { group: "ML & DL", domain: "ML Research", items: ["PyTorch", "BERT", "RoBERTa", "CNN", "LSTM", "Scikit-learn", "Sentence Transformers", "NumPy"] },
-  { group: "Backend", domain: "Backend", items: ["FastAPI", "Flask", "Node.js", "Express.js", "PostgreSQL", "MongoDB", "JWT Auth", "REST APIs", "Docker", "Rate Limiting"] },
+  { group: "Backend", domain: "Backend", items: ["FastAPI", "Django", "Flask", "Node.js", "Express.js", "Prisma", "PostgreSQL", "MongoDB", "SQLite", "REST APIs", "JWT", "OAuth 2.0", "Slack API", "Docker"] },
   { group: "Frontend", domain: "Full Stack", items: ["React", "Next.js", "JavaScript", "TypeScript", "CSS3", "PyQt6", "Streamlit"] },
 ]
 
@@ -201,6 +293,7 @@ const CERTS = [
 
 // ─── Section nav config ─────────────────────────────────────────────
 const SECTIONS = [
+  { id: "approach", label: "How I work" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
@@ -209,11 +302,13 @@ const SECTIONS = [
   { id: "contact", label: "Contact" },
 ]
 
+const INITIAL_PROJECTS = 5
+
 // ─── Component ──────────────────────────────────────────────────────
 export default function Portfolio() {
   const [domainFilter, setFilter] = useState("All")
   const [showAll, setShowAll] = useState(false)
-  const [activeSection, setActive] = useState("experience")
+  const [activeSection, setActive] = useState("approach")
 
   // Scroll spy
   useEffect(() => {
@@ -232,7 +327,7 @@ export default function Portfolio() {
 
   const FILTERS = ["All", "AI & LLMs", "Backend", "ML Research", "Full Stack"]
   const filtered = domainFilter === "All" ? PROJECTS : PROJECTS.filter(p => p.domain === domainFilter)
-  const visible = showAll ? filtered : filtered.slice(0, 4)
+  const visible = showAll ? filtered : filtered.slice(0, INITIAL_PROJECTS)
 
   return (
     <div className="pf-wrap">
@@ -261,9 +356,10 @@ export default function Portfolio() {
           </div>
 
           <p className="pf-bio">
-            Software Engineering graduate from FAST-NUCES building
-            production AI systems, from 13-agent LLM orchestration to
-            scalable REST APIs and NLP research.
+            Software Engineering graduate from FAST-NUCES with two
+            internships. I build backends and the LLM features inside
+            them, and I plan for the parts that fail. Open to backend
+            and AI roles.
           </p>
 
           <div className="pf-sidebar-links">
@@ -307,7 +403,42 @@ export default function Portfolio() {
       {/* ── RIGHT CONTENT ── */}
       <main className="pf-main">
 
-        {/* ── EXPERIENCE (first) ── */}
+        {/* ── HOW I WORK (first) ── */}
+        <section className="pf-section" id="approach">
+          <div className="pf-section-head">
+            <h2 className="pf-section-title">How I work</h2>
+          </div>
+          <p className="pf-approach-intro">
+            I'd rather show you how I think than list tools. These are habits
+            from my recent projects, each with a real example.
+          </p>
+          <ul className="pf-approach-list">
+            {APPROACH.map(a => (
+              <li key={a.title} className="pf-approach-item">
+                <h3 className="pf-approach-title">{a.title}</h3>
+                <div>
+                  <p className="pf-approach-text">{a.text}</p>
+                  <p className="pf-approach-from">{a.from}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="pf-agent">
+            <h3 className="pf-agent-title">How I build with Claude Code and agentic IDEs</h3>
+            <ol className="pf-agent-steps">
+              {AGENT_STEPS.map(s => (
+                <li key={s.title}>
+                  <strong>{s.title}.</strong> {s.text}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <div className="pf-divider" />
+
+        {/* ── EXPERIENCE ── */}
         <section className="pf-section" id="experience">
           <div className="pf-section-head">
             <h2 className="pf-section-title">Experience</h2>
@@ -392,13 +523,39 @@ export default function Portfolio() {
                     <h3 className="pf-project-title">{p.title}</h3>
                     <p className="pf-project-tagline">{p.tagline}</p>
 
+                    {p.image && (
+                      <img
+                        src={`${process.env.PUBLIC_URL}/images/${p.image.src}`}
+                        alt={p.image.alt}
+                        width={p.image.w}
+                        height={p.image.h}
+                        loading="lazy"
+                        className="pf-project-img"
+                      />
+                    )}
+
                     <ul className="pf-proj-bullets">
                       {p.bullets.map((b, i) => <li key={i}>{b}</li>)}
                     </ul>
 
+                    {p.notes && (
+                      <dl className="pf-project-notes">
+                        {p.notes.map(n => (
+                          <div key={n.label} className="pf-project-note">
+                            <dt>{n.label}</dt>
+                            <dd>{n.text}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+
                     <div className="pf-project-tags">
                       {p.tags.map(t => <span key={t} className="pf-tag">{t}</span>)}
                     </div>
+
+                    {p.privateCode && (
+                      <p className="pf-project-private">Private code. Happy to walk you through it on a call.</p>
+                    )}
 
                     {((p.github && p.github !== "#") || p.demo) && (
                       <div className="pf-project-actions">
@@ -420,7 +577,7 @@ export default function Portfolio() {
             })}
           </div>
 
-          {filtered.length > 5 && (
+          {filtered.length > INITIAL_PROJECTS && (
             <button className="pf-load-more" onClick={() => setShowAll(s => !s)}>
               {showAll ? "Show fewer" : `Show all ${filtered.length} projects`}
             </button>
@@ -485,7 +642,7 @@ export default function Portfolio() {
               <span className="pf-edu-meta">2022 - Jun 2026</span>
             </div>
             <div className="pf-exp-tech" style={{ marginTop: "14px" }}>
-              {["Generative AI", "Applied AI", "Object-Oriented Programming", "Software Design & Architecture", "Data Structures & Algorithms", "Cloud Computing", "Web Engineering", "DevOps", "Software Engineering"].map(c => (
+              {["Generative AI", "Applied AI", "Databases", "Object-Oriented Programming", "Software Design & Architecture", "Data Structures & Algorithms", "Cloud Computing", "Web Engineering", "DevOps"].map(c => (
                 <span key={c} className="pf-tag">{c}</span>
               ))}
             </div>
@@ -495,7 +652,7 @@ export default function Portfolio() {
             <div className="pf-involvement-list">
               {[
                 { role: "Technical Workshop Team", org: "Google Developer Student Club", date: "Sep 2024 - Apr 2025" },
-                { role: "Media Head", org: "Fast Software Engineering Society", date: "Aug 2023 - May 2024" },
+                { role: "Graphics Team Head", org: "FAST Software Engineering Society", date: "Aug 2023 - Mar 2024" },
                 { role: "Management Officer", org: "NASCON 2024", date: "Mar 2024" },
               ].map(i => (
                 <div key={i.role} className="pf-involvement-item">
@@ -516,7 +673,8 @@ export default function Portfolio() {
             <h2 className="pf-section-title">Contact</h2>
           </div>
           <p className="pf-contact-sub">
-            Open to AI/Backend roles, research collaborations, and freelance projects.
+            Open to backend and AI engineering roles. Remote or on-site, day or night
+            shift: I'm flexible. Freelance projects and research collaborations are welcome too.
           </p>
           <div className="pf-contact-links">
             <a href="mailto:ibrahimsiddiqi12@gmail.com" className="pf-contact-link">

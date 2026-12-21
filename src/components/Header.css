@@ -109,7 +109,6 @@
   border-radius: 8px;
   text-decoration: none;
   transition: background 0.15s, color 0.15s;
-  text-transform: capitalize;
 }
 .hdr-mobile-link:hover { background: #F3F0EA; color: #1C1917; }
 

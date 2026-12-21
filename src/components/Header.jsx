@@ -18,6 +18,7 @@ const Header = () => {
         <span className="hdr-logo">Ibrahim<span className="hdr-dot">.</span></span>
 
         <nav className="hdr-nav">
+          <a href="#approach"       className="hdr-link">How I work</a>
           <a href="#experience"     className="hdr-link">Experience</a>
           <a href="#projects"       className="hdr-link">Projects</a>
           <a href="#skills"         className="hdr-link">Skills</a>
@@ -32,9 +33,9 @@ const Header = () => {
 
       {menuOpen && (
         <div className="hdr-mobile">
-          {["#projects","#experience","#skills","#certifications","#contact"].map(href => (
+          {[["#approach","How I work"],["#experience","Experience"],["#projects","Projects"],["#skills","Skills"],["#certifications","Certifications"],["#contact","Contact"]].map(([href, label]) => (
             <a key={href} href={href} className="hdr-mobile-link" onClick={() => setMenuOpen(false)}>
-              {href.slice(1).charAt(0).toUpperCase() + href.slice(2)}
+              {label}
             </a>
           ))}
         </div>
