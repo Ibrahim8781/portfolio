@@ -783,43 +783,7 @@ img { display: block; max-width: 100%; }
   .pf-exp-right { padding-left: 16px; }
 }
 
-/* ═══════════════════════════
-   HOW I WORK
-   ═══════════════════════════ */
-.pf-approach-intro {
-  font-size: 0.95rem;
-  color: var(--text-2);
-  line-height: 1.65;
-  max-width: 60ch;
-  margin-bottom: 12px;
-}
-.pf-approach-list { list-style: none; }
-.pf-approach-item {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 6px 28px;
-  padding: 20px 0;
-  border-top: 1px solid var(--border);
-}
-.pf-approach-item:first-child { border-top: none; }
-.pf-approach-title {
-  font-size: 0.95rem;
-  font-weight: 800;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-.pf-approach-text { font-size: 0.87rem; color: var(--text-2); line-height: 1.65; }
-.pf-approach-from { font-size: 0.75rem; font-weight: 600; color: var(--ai); margin-top: 6px; }
-
-/* Project screenshot and decision notes */
-.pf-project-img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  margin: 4px 0;
-}
+/* Project decision notes */
 .pf-project-notes {
   display: flex;
   flex-direction: column;
@@ -834,7 +798,7 @@ img { display: block; max-width: 100%; }
 .pf-project-note dd { font-size: 0.82rem; color: var(--text-2); line-height: 1.6; }
 
 @media (max-width: 640px) {
-  .pf-approach-item, .pf-project-note { grid-template-columns: 1fr; }
+  .pf-project-note { grid-template-columns: 1fr; }
 }
 
 /* Anchored sections clear the fixed header */
@@ -846,11 +810,4 @@ img { display: block; max-width: 100%; }
 .pf-gh-link { color: var(--text-2); }
 .pf-gh-link:hover { color: var(--text); text-decoration: underline; }
 
-/* Working with AI agents */
-.pf-agent { margin-top: 16px; padding: 24px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); }
-.pf-agent-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
-.pf-agent-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
-.pf-agent-steps li { font-size: 0.87rem; color: var(--text-2); line-height: 1.65; padding-left: 4px; }
-.pf-agent-steps li::marker { font-weight: 700; color: var(--ai); }
-.pf-agent-steps strong { color: var(--text); }
 .pf-project-private { font-size: 0.77rem; font-weight: 600; color: var(--text-2); }

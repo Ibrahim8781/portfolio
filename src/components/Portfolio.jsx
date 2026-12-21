@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { FaGithub, FaLinkedin, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa"
+import Approach from "./Approach"
 import MorphStrip from "./MorphStrip"
 import "./Portfolio.css"
 
@@ -11,45 +12,6 @@ const DOMAIN = {
   "ML Research": { color: "#7C3AED", bg: "rgba(124,58,237,0.08)", border: "#7C3AED" },
   "Full Stack": { color: "#0F766E", bg: "rgba(15,118,110,0.08)", border: "#0D9488" },
 }
-
-// ─── How I work ─────────────────────────────────────────────────────
-// Every example here comes from a project's README, design doc or decision log.
-const APPROACH = [
-  {
-    title: "Look at the data before designing",
-    text: "The fuel price file had 8,151 rows, 597 station IDs listed more than once and no coordinates. It also covered only 4,275 cities. So I matched stations to cities offline and needed no geocoding API at all.",
-    from: "Fuel Route Optimizer",
-  },
-  {
-    title: "Let the model write, let code enforce",
-    text: "An LLM can misquote a client. So code checks that every extracted quote really appears in the call, marks the fact \"unverified\" if it doesn't, and copies the sections nobody asked to change.",
-    from: "Proposal Assistant",
-  },
-  {
-    title: "Distrust a good score",
-    text: "My first retrieval check said 90%. Then I worked out that picking at random would score 52% on the same test. I rewrote the check to report both: 7 of 8 correct, against about 31% at random.",
-    from: "Proposal Assistant",
-  },
-  {
-    title: "Plan for the step that fails",
-    text: "Leads are saved before the Slack alert goes out, so a failed alert can't lose one. If the model's answer is still invalid after one repair, the lead goes to a person.",
-    from: "AI Lead Triage",
-  },
-  {
-    title: "Write down what isn't finished",
-    text: "Each recent project lists its trade-offs and known gaps. You'll find the main one on each card below, so you don't have to discover it yourself.",
-    from: "All three recent projects",
-  },
-]
-
-// ─── Working with AI agents ─────────────────────────────────────────
-const AGENT_STEPS = [
-  { title: "Brainstorm first", text: "I talk through the problem, the options and the trade-offs before any code is written." },
-  { title: "Write the rules down", text: "A short spec and a rules file: the architecture, which libraries are allowed, and what \"done\" means. The agent can't change the design without asking me." },
-  { title: "Build one module at a time", text: "Each module has one job and gets finished and tested before the next. Proposal Assistant went Slack and database, retrieval, Intake, Research and Writer, revisions, then hardening." },
-  { title: "Ask for proof", text: "Tests pass, lint is clean, and the change is shown working, not just claimed. Then I run code and security reviews and fix what they find." },
-  { title: "Own every line", text: "The agent speeds up the typing. The decisions are mine, and I should be able to explain any part of the code." },
-]
 
 // ─── Projects ───────────────────────────────────────────────────────
 const PROJECTS = [
@@ -74,7 +36,6 @@ const PROJECTS = [
     id: 13, domain: "Backend", year: "Nov 2026",
     title: "Fuel Route Optimizer",
     tagline: "Django REST API that plans a US truck trip and finds the cheapest places to refuel on a 500-mile tank. Built as a take-home assessment.",
-    image: { src: "fuel-route-optimizer.jpg", alt: "Map of a New York to Los Angeles route with 7 numbered fuel stops and a total fuel cost of $862.15", w: 1280, h: 662 },
     bullets: [
       "Dynamic programming over fuel levels; the results match exact LP and MILP solvers on 60 random routes",
       "One routing API call per new trip and none for repeats; about 25 ms of its own compute coast to coast",
@@ -92,7 +53,6 @@ const PROJECTS = [
     id: 14, domain: "AI & LLMs", year: "Dec 2026",
     title: "AI Lead Triage (n8n)",
     tagline: "Webhook workflow that scores a sales lead with an LLM and routes it as hot, nurture, spam or needs review. A demo project that runs on fake data.",
-    image: { src: "n8n-slack-alert.png", alt: "Slack alert for a hot lead showing a score of 10 out of 10, high urgency and a one-line summary", w: 1100, h: 146 },
     bullets: [
       "Checks the model's JSON against a schema and the business rules, and sends it back once for repair if it fails",
       "Treats the lead's message as untrusted text; suspected prompt injection goes to a person",
@@ -293,9 +253,9 @@ const CERTS = [
 
 // ─── Section nav config ─────────────────────────────────────────────
 const SECTIONS = [
-  { id: "approach", label: "How I work" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
+  { id: "approach", label: "Approach" },
   { id: "skills", label: "Skills" },
   { id: "certifications", label: "Certs" },
   { id: "education", label: "Education" },
@@ -308,7 +268,7 @@ const INITIAL_PROJECTS = 5
 export default function Portfolio() {
   const [domainFilter, setFilter] = useState("All")
   const [showAll, setShowAll] = useState(false)
-  const [activeSection, setActive] = useState("approach")
+  const [activeSection, setActive] = useState("experience")
 
   // Scroll spy
   useEffect(() => {
@@ -403,41 +363,6 @@ export default function Portfolio() {
       {/* ── RIGHT CONTENT ── */}
       <main className="pf-main">
 
-        {/* ── HOW I WORK (first) ── */}
-        <section className="pf-section" id="approach">
-          <div className="pf-section-head">
-            <h2 className="pf-section-title">How I work</h2>
-          </div>
-          <p className="pf-approach-intro">
-            I'd rather show you how I think than list tools. These are habits
-            from my recent projects, each with a real example.
-          </p>
-          <ul className="pf-approach-list">
-            {APPROACH.map(a => (
-              <li key={a.title} className="pf-approach-item">
-                <h3 className="pf-approach-title">{a.title}</h3>
-                <div>
-                  <p className="pf-approach-text">{a.text}</p>
-                  <p className="pf-approach-from">{a.from}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="pf-agent">
-            <h3 className="pf-agent-title">How I build with Claude Code and agentic IDEs</h3>
-            <ol className="pf-agent-steps">
-              {AGENT_STEPS.map(s => (
-                <li key={s.title}>
-                  <strong>{s.title}.</strong> {s.text}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <div className="pf-divider" />
-
         {/* ── EXPERIENCE ── */}
         <section className="pf-section" id="experience">
           <div className="pf-section-head">
@@ -523,17 +448,6 @@ export default function Portfolio() {
                     <h3 className="pf-project-title">{p.title}</h3>
                     <p className="pf-project-tagline">{p.tagline}</p>
 
-                    {p.image && (
-                      <img
-                        src={`${process.env.PUBLIC_URL}/images/${p.image.src}`}
-                        alt={p.image.alt}
-                        width={p.image.w}
-                        height={p.image.h}
-                        loading="lazy"
-                        className="pf-project-img"
-                      />
-                    )}
-
                     <ul className="pf-proj-bullets">
                       {p.bullets.map((b, i) => <li key={i}>{b}</li>)}
                     </ul>
@@ -582,6 +496,16 @@ export default function Portfolio() {
               {showAll ? "Show fewer" : `Show all ${filtered.length} projects`}
             </button>
           )}
+        </section>
+
+        <div className="pf-divider" />
+
+        {/* ── APPROACH ── */}
+        <section className="pf-section" id="approach">
+          <div className="pf-section-head">
+            <h2 className="pf-section-title">From idea to working software</h2>
+          </div>
+          <Approach />
         </section>
 
         <div className="pf-divider" />

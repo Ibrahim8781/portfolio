@@ -4,7 +4,7 @@ import "./MorphStrip.css"
 
 // Domain palette per section
 const SECTION_THEMES = {
-  approach:       { h: 38,  s: 72, l: 37, label: "How I work",     shapes: "circles"  },  // amber
+  approach:       { h: 38,  s: 72, l: 37, label: "Approach",       shapes: "circles"  },  // amber
   experience:     { h: 196, s: 79, l: 40, label: "Experience",     shapes: "lines"    },  // teal
   projects:       { h: 38,  s: 72, l: 37, label: "Projects",       shapes: "hexagons" },  // amber
   skills:         { h: 196, s: 79, l: 40, label: "Skills",         shapes: "circles"  },  // teal

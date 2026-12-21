@@ -1,0 +1,113 @@
+/* ── Tabs: five connected steps ── */
+.ap-tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.ap-tabs::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--border-2);
+}
+.ap-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.ap-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  background: var(--white);
+  border: 2px solid var(--border-2);
+  box-shadow: 0 0 0 6px var(--cream);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.ap-tab:hover { color: var(--text); }
+.ap-tab:hover .ap-icon { border-color: var(--ai); color: var(--ai); }
+.ap-tab[aria-selected="true"] { color: var(--text); font-weight: 800; }
+.ap-tab[aria-selected="true"] .ap-icon { background: var(--ai); border-color: var(--ai); color: var(--white); }
+.ap-tab:focus-visible { outline: none; }
+.ap-tab:focus-visible .ap-icon { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* ── Panels ── */
+.ap-panels {
+  display: grid;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ap-panel {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px;
+  padding: 24px 28px;
+}
+.ap-panel.active { visibility: visible; }
+.ap-panel h3 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 8px; }
+.ap-text { font-size: 0.9rem; line-height: 1.6; color: var(--text-2); }
+.ap-from { font-size: 0.75rem; font-weight: 600; color: var(--ai); margin-top: 10px; }
+
+/* ── Visuals ── */
+.ap-numbers { display: flex; justify-content: space-between; gap: 16px; }
+.ap-numbers div { display: flex; flex-direction: column-reverse; }
+.ap-numbers dd { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.ap-numbers dt { font-size: 0.75rem; color: var(--text-2); }
+
+.ap-rules { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.ap-rules li {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 9px 12px;
+  background: var(--cream-2);
+  border-radius: 6px;
+}
+.ap-rules li::before { content: "✓"; color: var(--ai); font-weight: 800; margin-right: 10px; }
+
+.ap-flow { list-style: none; counter-reset: step; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ap-flow li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--cream-2);
+  border-radius: 6px;
+}
+.ap-flow li::before { content: counter(step); color: var(--ai); font-weight: 800; }
+.ap-flow li:last-child { background: var(--ai); color: var(--white); }
+.ap-flow li:last-child::before { color: inherit; }
+
+.ap-bars p { font-size: 0.75rem; font-weight: 700; margin-bottom: 4px; }
+.ap-bars .ap-bar + p { margin-top: 10px; }
+.ap-bar { display: grid; grid-template-columns: 68px 1fr 44px; align-items: center; gap: 10px; font-size: 0.75rem; line-height: 1.6; }
+.ap-bar-label { color: var(--text-2); }
+.ap-bar-value { font-weight: 700; }
+.ap-bar-fill { display: block; height: 10px; border-radius: 0 4px 4px 0; background: #A8A29E; }
+.ap-bar-fill.mine { background: var(--ai); }
+
+@media (max-width: 640px) {
+  .ap-panel { grid-template-columns: 1fr; align-content: start; gap: 18px; padding: 20px; }
+  .ap-tab { font-size: 0.72rem; }
+  .ap-icon { width: 42px; height: 42px; }
+  .ap-tabs::before { top: 21px; }
+}
